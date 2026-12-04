@@ -22,6 +22,16 @@ public class scoopController : MonoBehaviour{
     public float goodRange = 25f;     // this close to center = Good
     public float scrollNeeded = 10f;  // scroll ticks to fill the scoop
 
+    // Sounds (all optional, leave empty for no sound)
+    public AudioSource sfx;           // AudioSource that plays the sounds
+    public AudioClip pickSound;       // correct tub clicked
+    public AudioClip wrongSound;      // wrong tub clicked
+    public AudioClip perfectSound;
+    public AudioClip goodSound;
+    public AudioClip missSound;
+    public AudioClip scrapeSound;     // plays while scrolling to scoop
+    public AudioClip doneSound;       // scoop finished
+
     string step = "closed";           // closed, pick, aim, scoop, done
     RectTransform pickedTub;
     float slideTime = 0f;
@@ -74,6 +84,9 @@ public class scoopController : MonoBehaviour{
             float scroll = Mouse.current.scroll.ReadValue().y;
             if (scroll != 0){
                 scrollAmount += Mathf.Min(Mathf.Abs(scroll), 1f);
+                if (sfx != null && !sfx.isPlaying){
+                    PlaySound(scrapeSound);
+                }
             }
 
             float progress = Mathf.Clamp01(scrollAmount / scrollNeeded);
@@ -83,6 +96,8 @@ public class scoopController : MonoBehaviour{
                 step = "done";
                 instructTxt.text = "";
                 mesgTxt.text = "Scoop done!";
+                if (sfx != null) sfx.Stop();   
+                PlaySound(doneSound);
             }
         }
     }
@@ -92,9 +107,11 @@ public class scoopController : MonoBehaviour{
             return;
         if (flavor != correctFlavor){
             mesgTxt.text = "Wrong flavor!";
+            PlaySound(wrongSound);
             return;
         }
 
+        PlaySound(pickSound);
         pickedTub = tubRect;
         scoopBall.GetComponent<Image>().color = flavorColor; // scoop matches the tub's flavor
         slideTime = 0f;
@@ -109,12 +126,15 @@ public class scoopController : MonoBehaviour{
 
         if (distance <= perfectRange){
             mesgTxt.text = "Perfect!";
+            PlaySound(perfectSound);
         }
         else if (distance <= goodRange){
             mesgTxt.text = "Good!";
+            PlaySound(goodSound);
         }
         else{
             mesgTxt.text = "Missed! Try again.";
+            PlaySound(missSound);
             return;
         }
 
@@ -122,5 +142,11 @@ public class scoopController : MonoBehaviour{
         scrollAmount = 0f;
         step = "scoop";
         instructTxt.text = "Scroll to scoop!";
+    }
+
+    void PlaySound(AudioClip clip){
+        if (sfx != null && clip != null){
+            sfx.PlayOneShot(clip);
+        }
     }
 }
