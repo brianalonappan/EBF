@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class randomTub : MonoBehaviour
@@ -9,12 +8,18 @@ public class randomTub : MonoBehaviour
     public Material chocolateMat;
     public Material vanillaMat;
 
+    // Reference to GameManager
+    public controller gameManager;
+
     // Lid renderer for each tub, in the same order as tubs
     public Renderer[] lids;
 
     void Start()
     {
         string[] flavors = { "Strawberry", "Chocolate", "Vanilla" };
+
+        // Get required flavor from GameManager
+        string correctFlavor = gameManager.correctFlavor;
 
         // Randomize tub positions
         for (int i = 0; i < tubs.Length; i++)
@@ -34,26 +39,41 @@ public class randomTub : MonoBehaviour
             tubs[i].flavor = flavors[random];
             tubs[i].empty = Random.value < 0.5f;
 
-            if (random == 0)
-                lids[i].material = strawberryMat;
-            else if (random == 1)
-                lids[i].material = chocolateMat;
-            else
-                lids[i].material = vanillaMat;
+            SetLidColor(i, tubs[i].flavor);
         }
 
-        // Make all Strawberry tubs empty
+        // Make all tubs of the required flavor empty
         for (int i = 0; i < tubs.Length; i++)
         {
-            if (tubs[i].flavor == "Strawberry")
+            if (tubs[i].flavor == correctFlavor)
+            {
                 tubs[i].empty = true;
+            }
         }
 
-        // Guarantee exactly one full Strawberry tub
+        // Guarantee exactly one full tub of the required flavor
         int correct = Random.Range(0, tubs.Length);
 
-        tubs[correct].flavor = "Strawberry";
+        tubs[correct].flavor = correctFlavor;
         tubs[correct].empty = false;
-        lids[correct].material = strawberryMat;
+
+        SetLidColor(correct, correctFlavor);
+    }
+
+    // Assign the correct material based on flavor
+    void SetLidColor(int index, string flavor)
+    {
+        if (flavor == "Strawberry")
+        {
+            lids[index].material = strawberryMat;
+        }
+        else if (flavor == "Chocolate")
+        {
+            lids[index].material = chocolateMat;
+        }
+        else if (flavor == "Vanilla")
+        {
+            lids[index].material = vanillaMat;
+        }
     }
 }

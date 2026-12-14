@@ -6,6 +6,6 @@ public class Click : MonoBehaviour
 {
     void OnMouseDown()
     {
-        SceneManager.LoadScene("RefillMinigame");
+        SceneManager.LoadScene("RefillStrawberry");
     }
 }
